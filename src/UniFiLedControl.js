@@ -72,6 +72,15 @@ module.exports = class UniFiLedControl {
   }
 
   async loadDevices(site, devices) {
+    // A failed or incomplete device refresh (e.g. a transient API error that
+    // returns an empty result set instead of throwing) must not cause us to
+    // unregister previously-known accessories. Doing so makes HomeKit drop
+    // them from rooms and automations, and they re-add as brand new devices.
+    if (!devices || devices.length === 0) {
+      this.log.debug('Device refresh returned no devices; skipping removal of existing accessories');
+      return;
+    }
+
     let foundAccessories = [];
 
     for (let device of devices) {
