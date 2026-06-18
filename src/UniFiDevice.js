@@ -69,11 +69,15 @@ module.exports = class UniFiDevice {
       this.getCharacteristic(Characteristic.On).updateValue(device.led_override !== 'off');
 
       if (this.supportsLedRing) {
-        this.getCharacteristic(Characteristic.Brightness).updateValue(device.led_override_color_brightness);
+        if (device.led_override_color_brightness != null) {
+          this.getCharacteristic(Characteristic.Brightness).updateValue(device.led_override_color_brightness);
+        }
 
-        let hsv = convert.hex.hsv(device.led_override_color);
-        this.getCharacteristic(Characteristic.Hue).updateValue(hsv[0]);
-        this.getCharacteristic(Characteristic.Saturation).updateValue(hsv[1]);
+        let hsv = device.led_override_color ? convert.hex.hsv(device.led_override_color) : null;
+        if (hsv) {
+          this.getCharacteristic(Characteristic.Hue).updateValue(hsv[0]);
+          this.getCharacteristic(Characteristic.Saturation).updateValue(hsv[1]);
+        }
       }
     }
   }
